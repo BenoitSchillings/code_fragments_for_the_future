@@ -1,4 +1,3 @@
-```python
 import math
 import time
 import unittest
@@ -531,4 +530,3 @@ if __name__ == "__main__":
     main()
     print("\nTo run the comprehensive unit test suite, execute the following command:")
     print(f"python -m unittest {__file__}")
-```

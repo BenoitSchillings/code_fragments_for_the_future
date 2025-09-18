@@ -27,9 +27,9 @@ def centroid_ultimate(image, fwhm_guess=5.0):
     subtracted_image = image - (bg_median if not np.isnan(bg_median) else 0)
 
     # Step 2: Matched filter for initial guess
-    sigma_guess = fwhm_guess / 2.35482
-    kernel = np.outer(signal.windows.gaussian(int(sigma_guess*8+1), sigma_guess),
-                      signal.windows.gaussian(int(sigma_guess*8+1), sigma_guess))
+    sigma_for_kernel = fwhm_guess / 2.35482
+    kernel = np.outer(signal.windows.gaussian(int(sigma_for_kernel*8+1), sigma_for_kernel),
+                      signal.windows.gaussian(int(sigma_for_kernel*8+1), sigma_for_kernel))
     smoothed_image = signal.convolve2d(subtracted_image, kernel, mode="same")
     
     try:
@@ -38,9 +38,10 @@ def centroid_ultimate(image, fwhm_guess=5.0):
         return None, None
 
     # Step 3: Fit with the robust circular model
-    return centroid_hybrid(subtracted_image, x_guess, y_guess, use_robust_fit=True, bg_std=bg_std)
+    sigma_guess = fwhm_guess / 2.35482
+    return centroid_hybrid(subtracted_image, x_guess, y_guess, sigma_guess, use_robust_fit=True, bg_std=bg_std)
 
-def centroid_hybrid(image, x_guess, y_guess, use_robust_fit=False, bg_std=0, window_size=15):
+def centroid_hybrid(image, x_guess, y_guess, sigma_guess, use_robust_fit=False, bg_std=0, window_size=15):
     """
     Helper function for fitting.
     """
@@ -54,7 +55,7 @@ def centroid_hybrid(image, x_guess, y_guess, use_robust_fit=False, bg_std=0, win
     x_guess_in_window, y_guess_in_window = x_guess - x_min, y_guess - y_min
 
     try:
-        initial_guess = (window.max(), x_guess_in_window, y_guess_in_window, 5 / 2.35, 0)
+        initial_guess = (window.max(), x_guess_in_window, y_guess_in_window, sigma_guess, 0)
         bounds = ([0, 0, 0, 0, -bg_std], [window.max()*1.5, window.shape[1], window.shape[0], window.shape[1], bg_std])
         popt, _ = curve_fit(gaussian_2d_circular, (x_win_grid, y_win_grid), window.ravel(), p0=initial_guess, bounds=bounds)
         return popt[1] + x_min, popt[2] + y_min

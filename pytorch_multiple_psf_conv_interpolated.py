@@ -1,4 +1,4 @@
-python -m unittest spatially_varying_convolution.py
+# python -m unittest spatially_varying_convolution.py
 """
 import time
 import timeit
@@ -112,6 +112,11 @@ def spatially_varying_convolution(
     Returns:
         The processed 2D image as a NumPy array of dtype float32.
     """
+    if image.ndim != 2:
+        raise ValueError(f"Input image must be a 2D array, but got shape {image.shape}")
+    if psf_grid.ndim != 4:
+        raise ValueError(f"PSF grid must be a 4D array, but got shape {psf_grid.shape}")
+
     if device is None:
         device = "cuda" if torch.cuda.is_available() else "cpu"
     final_device = torch.device(device)
@@ -254,45 +259,6 @@ def main():
         _ = spatially_varying_convolution(example_image, example_psf_grid)
         num_runs = 10
         corr_time = timeit.timeit(
-            lambda: spatially_varying_convolution(example_image, example_psf_grid, mode='cross-correlation'),
-            number=num_runs
-        ) / num_runs
-        print(f"\n  PyTorch (Cross-Correlation) Time: {corr_time:.6f} seconds (avg over {num_runs} runs)")
-
-        naive_time = timeit.timeit(
-            lambda: _naive_spatially_varying_op(example_image, example_psf_grid, convolve=False),
-            number=1
-        )
-        print(f"  Naive (SciPy correlate2d) Time: {naive_time:.6f} seconds")
-        if corr_time > 0: print(f"  Speedup: {naive_time / corr_time:.2f}x")
-        
-        output_image = spatially_varying_convolution(example_image, example_psf_grid)
-        np.testing.assert_allclose(output_image, _naive_spatially_varying_op(example_image, example_psf_grid, convolve=False), atol=1e-5)
-        print("  Results from both methods are numerically consistent.")
-
-    except ImportError:
-        print("\nSciPy not found. Skipping benchmark comparison. Install with: pip install scipy")
-        output_image = spatially_varying_convolution(example_image, example_psf_grid)
-
-    print("\n--- Per-Patch Verification (Mean and Std Dev) ---")
-    for name, coords in sorted(patch_coords_map.items(), key=lambda item: item[1]):
-        py, px = coords
-        input_patch = example_image[py*patch_size:(py+1)*patch_size, px*patch_size:(px+1)*patch_size]
-        output_patch = output_image[py*patch_size:(py+1)*patch_size, px*patch_size:(px+1)*patch_size]
-        print(f"  Patch {coords} ('{name}'):")
-        print(f"    Input  -> Mean: {input_patch.mean():.4f}, Std: {input_patch.std():.4f}")
-        print(f"    Output -> Mean: {output_patch.mean():.4f}, Std: {output_patch.std():.4f}")
-
-    try:
-        import matplotlib.pyplot as plt
-        vmin, vmax = np.percentile(output_image, [1, 99])
-        fig, axes = plt.subplots(1, 2, figsize=(12, 6), tight_layout=True)
-        axes[0].imshow(example_image, cmap='gray'); axes[0].set_title('Input Image'); axes[0].axis('off')
-        axes[1].imshow(output_image, cmap='gray', vmin=vmin, vmax=vmax); axes[1].set_title('Processed Image'); axes[1].axis('off')
-        plt.savefig('convolution_result.png')
-        print("\nSaved visualization to 'convolution_result.png'")
-    except ImportError:
-        print("\nMatplotlib not found. Skipping visualization. Install with: pip install matplotlib")
-
-if __name__ == "__main__":
-    main()
+            lambda: spatially_varying_convolution(.
+.
+.

@@ -1,4 +1,3 @@
-```python
 import numpy as np
 from scipy.signal import fftconvolve
 import unittest
@@ -361,4 +360,3 @@ if __name__ == "__main__":
         run_performance_demo()
     else:
         print("\nSkipping demo due to unit test failures.")
-```
